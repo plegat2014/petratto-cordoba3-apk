@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Hendido - Petratto Córdoba 3</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        petratto: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                            800: '#9a3412',
+                            900: '#7c2d12',
+                        },
+                        workshop: {
+                            bg: '#0f172a',
+                            card: '#1e293b',
+                            border: '#334155'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; color: black !important; }
+            .print-card { border: 1px solid #ccc !important; box-shadow: none !important; }
+        }
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-full flex flex-col font-sans antialiased selection:bg-orange-500 selection:text-white">
+
+    <!-- Header / Navbar -->
+    <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-50 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-orange-600 text-white p-2 rounded-lg font-bold shadow-lg shadow-orange-600/30 flex items-center justify-center">
+                    <i data-lucide="scissors" class="w-6 h-6 rotate-90"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                        Petratto Córdoba 3
+                        <span class="text-xs bg-orange-500/20 text-orange-400 border border-orange-500/30 px-2 py-0.5 rounded-full font-medium">Asistente de Programación</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Calculadora de Cuotas Acumuladas para Hendido</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <button id="btnPrint" onclick="window.print()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg text-sm font-medium transition flex items-center gap-2 border border-slate-600">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Imprimir Ficha</span>
+                </button>
+                <button id="btnReset" onclick="resetAll()" class="px-3 py-2 bg-slate-700 hover:bg-red-600/80 text-slate-200 hover:text-white rounded-lg text-sm font-medium transition flex items-center gap-2 border border-slate-600">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Reiniciar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+        <!-- Presets Row -->
+        <section class="no-print">
+            <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                    <span class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                        <i data-lucide="bookmark" class="w-4 h-4 text-orange-500"></i>
+                        Plantillas / Preajustes Rápidos:
+                    </span>
+                    <span class="text-xs text-slate-400">Carga configuraciones estándar con un clic</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                    <button onclick="applyPreset('diptico')" class="px-2.5 py-2 bg-slate-700/60 hover:bg-orange-600/20 hover:border-orange-500 border border-slate-600/80 rounded-lg text-xs font-medium text-left transition flex items-center justify-between group">
+                        <span>Díptico</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 group-hover:text-orange-400"></i>
+                    </button>
+                    <button onclick="applyPreset('triptico_c')" class="px-2.5 py-2 bg-slate-700/60 hover:bg-orange-600/20 hover:border-orange-500 border border-slate-600/80 rounded-lg text-xs font-medium text-left transition flex items-center justify-between group">
+                        <span>Tríptico "C"</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 group-hover:text-orange-400"></i>
+                    </button>
+                    <button onclick="applyPreset('triptico_z')" class="px-2.5 py-2 bg-slate-700/60 hover:bg-orange-600/20 hover:border-orange-500 border border-slate-600/80 rounded-lg text-xs font-medium text-left transition flex items-center justify-between group">
+                        <span>Tríptico "Z"</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 group-hover:text-orange-400"></i>
+                    </button>
+                    <button onclick="applyPreset('libro_sin_solapa')" class="px-2.5 py-2 bg-slate-700/60 hover:bg-orange-600/20 hover:border-orange-500 border border-slate-600/80 rounded-lg text-xs font-medium text-left transition flex items-center justify-between group">
+                        <span class="font-semibold text-orange-400">Libro Sin Solapa</span>
+                        <i data-lucide="book" class="w-3.5 h-3.5 text-orange-400"></i>
+                    </button>
+                    <button onclick="applyPreset('libro_con_solapa')" class="px-2.5 py-2 bg-slate-700/60 hover:bg-orange-600/20 hover:border-orange-500 border border-slate-600/80 rounded-lg text-xs font-medium text-left transition flex items-center justify-between group">
+                        <span class="font-semibold text-orange-400">Libro Con Solapa</span>
+                        <i data-lucide="book-open" class="w-3.5 h-3.5 text-orange-400"></i>
+                    </button>
+                    <button onclick="applyPreset('carpeta_lomo')" class="px-2.5 py-2 bg-slate-700/60 hover:bg-orange-600/20 hover:border-orange-500 border border-slate-600/80 rounded-lg text-xs font-medium text-left transition flex items-center justify-between group">
+                        <span>Carpeta Lomo</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 group-hover:text-orange-400"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calculadora de Cubiertas de Libro Modal/Panel -->
+        <section id="bookCalculatorPanel" class="bg-slate-800 border border-orange-500/40 rounded-xl p-5 shadow-lg space-y-4 no-print hidden">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="book-open" class="w-5 h-5 text-orange-500"></i>
+                    Generador Técnico de Cubierta de Libro / Rústica
+                </h2>
+                <button onclick="closeBookPanel()" class="text-slate-400 hover:text-white text-xs bg-slate-700 px-2 py-1 rounded">Cerrar</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-300 mb-1">Ancho Tripa/Página (mm)</label>
+                    <input type="number" id="bookWidth" value="148" step="0.5" oninput="calculateBookCover()" class="w-full bg-slate-900 border border-slate-600 rounded px-2.5 py-1.5 text-xs text-white font-mono font-bold focus:border-orange-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-300 mb-1">Grosor Lomo (mm)</label>
+                    <input type="number" id="bookSpine" value="12" step="0.5" oninput="calculateBookCover()" class="w-full bg-slate-900 border border-slate-600 rounded px-2.5 py-1.5 text-xs text-orange-400 font-mono font-bold focus:border-orange-500">
+                </div>
+                <div id="bookFlapContainer">
+                    <label class="block text-[11px] font-medium text-slate-300 mb-1">Ancho Solapas (mm)</label>
+                    <input type="number" id="bookFlap" value="80" step="0.5" oninput="calculateBookCover()" class="w-full bg-slate-900 border border-slate-600 rounded px-2.5 py-1.5 text-xs text-white font-mono font-bold focus:border-orange-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-300 mb-1">Hendido Cortesía/Bisagra (mm)</label>
+                    <input type="number" id="bookHinge" value="6" step="0.5" oninput="calculateBookCover()" class="w-full bg-slate-900 border border-slate-600 rounded px-2.5 py-1.5 text-xs text-white font-mono font-bold focus:border-orange-500">
+                </div>
+                <div class="flex items-end">
+                    <button onclick="calculateBookCover()" class="w-full bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold py-2 rounded transition flex items-center justify-center gap-1 shadow">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Recalcular Cubierta
+                    </button>
+                </div>
+            </div>
+            <div class="text-[11px] text-slate-400 bg-slate-900/60 p-2.5 rounded border border-slate-700/80 flex items-center justify-between">
+                <span>Ancho total desplegado calculado: <strong id="calculatedCoverWidth" class="text-orange-400 font-mono font-bold">308 mm</strong></span>
+                <span class="text-slate-400">Incluye lomo + hendidos de cortesía/bisagra</span>
+            </div>
+        </section>
+
+        <!-- Configuration & Visualizer Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left Controls Column (Inputs) -->
+            <div class="lg:col-span-6 space-y-6">
+                
+                <!-- General Parameters -->
+                <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 shadow-lg space-y-4">
+                    <h2 class="text-base font-bold text-white flex items-center gap-2 border-b border-slate-700 pb-3">
+                        <i data-lucide="sliders" class="w-5 h-5 text-orange-500"></i>
+                        1. Parámetros del Pliego
+                    </h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Total Sheet Length -->
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">
+                                Largo Total del Pliego (mm)
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="sheetLength" value="297" min="10" step="0.5" oninput="calculate()" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-white font-mono font-bold text-lg focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500">
+                                <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">mm</span>
+                            </div>
+                            <span class="text-[10px] text-slate-400 mt-1 block">Dimensión en dirección de avance</span>
+                        </div>
+
+                        <!-- Mode Selector -->
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">
+                                Modo de Entrada
+                            </label>
+                            <div class="grid grid-cols-2 gap-1 bg-slate-900 p-1 rounded-lg border border-slate-700">
+                                <button id="modeIncremental" onclick="setMode('incremental')" class="py-1.5 px-2 text-xs font-semibold rounded-md transition text-center bg-orange-600 text-white shadow">
+                                    Incremental
+                                </button>
+                                <button id="modeAbsolute" onclick="setMode('absolute')" class="py-1.5 px-2 text-xs font-semibold rounded-md transition text-center text-slate-400 hover:text-white">
+                                    Absoluto
+                                </button>
+                            </div>
+                            <span id="modeDescription" class="text-[10px] text-slate-400 mt-1 block">Distancia relativa desde el hendido anterior</span>
+                        </div>
+                    </div>
+
+                    <!-- Offset Fine Tuning -->
+                    <div class="pt-2 border-t border-slate-700/60">
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-medium text-slate-300 flex items-center gap-1.5">
+                                <i data-lucide="move-horizontal" class="w-3.5 h-3.5 text-orange-400"></i>
+                                Corrección Global / Offset (mm)
+                            </label>
+                            <span id="offsetValDisplay" class="text-xs font-mono font-bold text-orange-400">0.0 mm</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="adjustOffset(-0.5)" class="px-2 py-1 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded text-xs font-bold text-slate-200">-0.5</button>
+                            <input type="range" id="globalOffset" min="-10" max="10" step="0.5" value="0" oninput="calculate()" class="flex-1 accent-orange-500 bg-slate-900 h-2 rounded-lg cursor-pointer">
+                            <button onclick="adjustOffset(0.5)" class="px-2 py-1 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded text-xs font-bold text-slate-200">+0.5</button>
+                            <button onclick="resetOffset()" class="px-2 py-1 bg-slate-700 hover:bg-red-900/50 border border-slate-600 rounded text-xs text-slate-400 hover:text-white" title="Resetear Corrección">0</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crease Points Entry Table -->
+                <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 shadow-lg space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="list-plus" class="w-5 h-5 text-orange-500"></i>
+                            2. Puntos de Hendido
+                        </h2>
+                        <button onclick="addCreaseRow()" class="px-3 py-1.5 bg-orange-600 hover:bg-orange-500 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1 shadow-md shadow-orange-600/20">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Añadir Hendido
+                        </button>
+                    </div>
+
+                    <!-- Table Header -->
+                    <div class="grid grid-cols-12 gap-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2">
+                        <div class="col-span-1">#</div>
+                        <div class="col-span-4">Etiqueta / Nombre</div>
+                        <div class="col-span-3 text-right" id="inputColLabel">Valor Inc. (mm)</div>
+                        <div class="col-span-3 text-right font-bold text-orange-400">Total Petratto</div>
+                        <div class="col-span-1"></div>
+                    </div>
+
+                    <!-- Rows Container -->
+                    <div id="creaseRowsContainer" class="space-y-2 max-h-[320px] overflow-y-auto pr-1">
+                        <!-- Dynamic Rows Inject Here -->
+                    </div>
+
+                    <!-- Warnings / Info Banner -->
+                    <div id="validationWarning" class="hidden p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg flex items-start gap-2.5 text-xs text-amber-300">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                        <span id="warningText">Atención: Hay hendidos que superan el largo total del pliego.</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Visualizer & Output Column -->
+            <div class="lg:col-span-6 space-y-6">
+
+                <!-- Visual Sheet Graphic -->
+                <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 shadow-lg space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="eye" class="w-5 h-5 text-orange-500"></i>
+                            Vista Previa del Pliego
+                        </h2>
+                        <span class="text-xs text-slate-400 flex items-center gap-1">
+                            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span> Borde de Ataque (Entrada)
+                        </span>
+                    </div>
+
+                    <!-- SVG Preview Box -->
+                    <div class="bg-slate-950 p-4 rounded-lg border border-slate-800 relative min-h-[220px] flex items-center justify-center overflow-x-auto">
+                        <svg id="sheetSvg" class="w-full max-w-full h-48 overflow-visible" viewBox="0 0 600 200">
+                            <!-- SVG Content generated dynamically -->
+                        </svg>
+                    </div>
+
+                    <div class="flex justify-between items-center text-[11px] text-slate-400 px-1">
+                        <span class="flex items-center gap-1"><i data-lucide="arrow-right" class="w-3.5 h-3.5 text-emerald-400"></i> Dirección de alimentación en la máquina</span>
+                        <span>Escala adaptativa</span>
+                    </div>
+                </div>
+
+                <!-- Petratto Control Panel Summary Table (Crucial for Operator) -->
+                <div class="bg-slate-800 border-2 border-orange-500/50 rounded-xl p-5 shadow-xl space-y-4 print-card">
+                    <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                <i data-lucide="cpu" class="w-5 h-5 text-orange-500"></i>
+                                Medidas para Pantalla Córdoba 3
+                            </h2>
+                            <p class="text-xs text-slate-400">Introduce estas cuotas en el cuadro de mandos (en mm desde borde de ataque)</p>
+                        </div>
+                        <span class="bg-orange-500/20 text-orange-300 text-xs font-mono font-bold px-2.5 py-1 rounded border border-orange-500/30">
+                            PANTALLA PETRATTO
+                        </span>
+                    </div>
+
+                    <!-- Summary Table -->
+                    <div class="overflow-hidden rounded-lg border border-slate-700">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-900/80 text-slate-300 text-xs uppercase font-bold border-b border-slate-700">
+                                    <th class="p-3">Programa</th>
+                                    <th class="p-3">Concepto</th>
+                                    <th class="p-3 text-right">Cuota Relativa</th>
+                                    <th class="p-3 text-right font-extrabold text-orange-400 bg-orange-950/30">Cuota Pantalla (mm)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="summaryTableBody" class="divide-y divide-slate-700/60 font-mono text-sm">
+                                <!-- Dynamic Content -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Printable Footnote -->
+                    <div class="text-xs text-slate-400 pt-2 flex items-center justify-between border-t border-slate-700/40">
+                        <span>Largo total pliego: <strong id="summaryTotalLength" class="text-slate-200">297 mm</strong></span>
+                        <span class="print-only">Fecha: <script>document.write(new Date().toLocaleDateString())</script></span>
+                        <span id="summaryOffset" class="text-orange-400 font-semibold">Sin offset global</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto bg-slate-950 border-t border-slate-800 py-4 no-print text-center text-xs text-slate-500">
+        <p>Petratto Córdoba 3 - Asistente Técnico para Operadores de Artes Gráficas</p>
+    </footer>
+
+    <!-- Application Script -->
+    <script>
+        // State Management
+        let mode = 'incremental'; // 'incremental' or 'absolute'
+        let currentBookMode = null; // 'libro_sin_solapa' or 'libro_con_solapa'
+        let creases = [
+            { id: 1, label: 'Hendido 1', value: 99 },
+            { id: 2, label: 'Hendido 2', value: 99 }
+        ];
+        let nextId = 3;
+
+        // Preset Definitions
+        const PRESETS = {
+            diptico: {
+                length: 297,
+                creases: [
+                    { label: 'Centro (Mitad)', value: 148.5 }
+                ]
+            },
+            triptico_c: {
+                length: 297,
+                creases: [
+                    { label: 'Plegado Interior', value: 97 },
+                    { label: 'Plegado Portada', value: 100 }
+                ]
+            },
+            triptico_z: {
+                length: 297,
+                creases: [
+                    { label: 'Hendido 1 (Z)', value: 99 },
+                    { label: 'Hendido 2 (Z)', value: 99 }
+                ]
+            },
+            libro_sin_solapa: {
+                isBook: true,
+                hasFlaps: false,
+                width: 148,
+                spine: 12,
+                flap: 0,
+                hinge: 6
+            },
+            libro_con_solapa: {
+                isBook: true,
+                hasFlaps: true,
+                width: 148,
+                spine: 12,
+                flap: 80,
+                hinge: 6
+            },
+            carpeta_lomo: {
+                length: 450,
+                creases: [
+                    { label: 'Lomo Entrada', value: 210 },
+                    { label: 'Lomo Salida (5mm)', value: 5 },
+                    { label: 'Hendido Solapa', value: 210 }
+                ]
+            }
+        };
+
+        // Initialize icons and initial load
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderRows();
+            calculate();
+        });
+
+        // Set Input Mode
+        function setMode(newMode) {
+            mode = newMode;
+            const btnInc = document.getElementById('modeIncremental');
+            const btnAbs = document.getElementById('modeAbsolute');
+            const modeDesc = document.getElementById('modeDescription');
+            const inputColLabel = document.getElementById('inputColLabel');
+
+            if (mode === 'incremental') {
+                btnInc.className = "py-1.5 px-2 text-xs font-semibold rounded-md transition text-center bg-orange-600 text-white shadow";
+                btnAbs.className = "py-1.5 px-2 text-xs font-semibold rounded-md transition text-center text-slate-400 hover:text-white";
+                modeDesc.innerText = "Distancia relativa desde la marca/borde anterior";
+                inputColLabel.innerText = "Valor Inc. (mm)";
+            } else {
+                btnAbs.className = "py-1.5 px-2 text-xs font-semibold rounded-md transition text-center bg-orange-600 text-white shadow";
+                btnInc.className = "py-1.5 px-2 text-xs font-semibold rounded-md transition text-center text-slate-400 hover:text-white";
+                modeDesc.innerText = "Distancia absoluta desde el Borde de Ataque";
+                inputColLabel.innerText = "Valor Abs. (mm)";
+            }
+            renderRows();
+            calculate();
+        }
+
+        // Apply Presets
+        function applyPreset(presetKey) {
+            const preset = PRESETS[presetKey];
+            if (!preset) return;
+
+            document.getElementById('globalOffset').value = 0;
+            
+            // For presets, default to incremental loading
+            setMode('incremental');
+
+            if (preset.isBook) {
+                currentBookMode = presetKey;
+                document.getElementById('bookCalculatorPanel').classList.remove('hidden');
+                document.getElementById('bookWidth').value = preset.width;
+                document.getElementById('bookSpine').value = preset.spine;
+                document.getElementById('bookFlap').value = preset.flap;
+                document.getElementById('bookHinge').value = preset.hinge;
+                
+                const flapContainer = document.getElementById('bookFlapContainer');
+                if (preset.hasFlaps) {
+                    flapContainer.classList.remove('hidden');
+                } else {
+                    flapContainer.classList.add('hidden');
+                }
+
+                calculateBookCover();
+                return;
+            } else {
+                currentBookMode = null;
+                document.getElementById('bookCalculatorPanel').classList.add('hidden');
+            }
+
+            document.getElementById('sheetLength').value = preset.length;
+
+            creases = preset.creases.map((item, index) => ({
+                id: index + 1,
+                label: item.label,
+                value: item.value
+            }));
+            nextId = creases.length + 1;
+
+            renderRows();
+            calculate();
+        }
+
+        // Calculate Book Cover Layout
+        function calculateBookCover() {
+            if (!currentBookMode) return;
+
+            const width = parseFloat(document.getElementById('bookWidth').value) || 0;
+            const spine = parseFloat(document.getElementById('bookSpine').value) || 0;
+            const hinge = parseFloat(document.getElementById('bookHinge').value) || 0;
+            const flap = currentBookMode === 'libro_con_solapa' ? (parseFloat(document.getElementById('bookFlap').value) || 0) : 0;
+
+            let totalLength = 0;
+            let newCreases = [];
+
+            if (currentBookMode === 'libro_con_solapa') {
+                totalLength = (flap * 2) + (width * 2) + spine;
+                newCreases = [
+                    { label: 'Solapa Trasera', value: flap },
+                    { label: 'Cortesía/Bisagra Trasera', value: width - hinge },
+                    { label: 'Lomo Trasero', value: hinge },
+                    { label: 'Lomo Delantero', value: spine },
+                    { label: 'Cortesía/Bisagra Delantera', value: hinge },
+                    { label: 'Solapa Delantera', value: width - hinge }
+                ];
+            } else {
+                // Libro Sin Solapa (Rústica Estándar)
+                totalLength = (width * 2) + spine;
+                newCreases = [
+                    { label: 'Cortesía/Bisagra Trasera', value: width - hinge },
+                    { label: 'Lomo Trasero', value: hinge },
+                    { label: 'Lomo Delantero', value: spine },
+                    { label: 'Cortesía/Bisagra Delantera', value: hinge }
+                ];
+            }
+
+            document.getElementById('sheetLength').value = totalLength;
+            document.getElementById('calculatedCoverWidth').innerText = totalLength.toFixed(1) + ' mm';
+
+            creases = newCreases.map((item, index) => ({
+                id: index + 1,
+                label: item.label,
+                value: item.value
+            }));
+            nextId = creases.length + 1;
+
+            renderRows();
+            calculate();
+        }
+
+        function closeBookPanel() {
+            document.getElementById('bookCalculatorPanel').classList.add('hidden');
+        }
+
+        // Adjust Offset Range Controls
+        function adjustOffset(delta) {
+            const input = document.getElementById('globalOffset');
+            let val = parseFloat(input.value) + delta;
+            val = Math.max(-10, Math.min(10, val));
+            input.value = val;
+            calculate();
+        }
+
+        function resetOffset() {
+            document.getElementById('globalOffset').value = 0;
+            calculate();
+        }
+
+        function resetAll() {
+            document.getElementById('sheetLength').value = 297;
+            document.getElementById('globalOffset').value = 0;
+            creases = [
+                { id: 1, label: 'Hendido 1', value: 99 },
+                { id: 2, label: 'Hendido 2', value: 99 }
+            ];
+            nextId = 3;
+            renderRows();
+            calculate();
+        }
+
+        // Add New Row
+        function addCreaseRow() {
+            creases.push({
+                id: nextId++,
+                label: `Hendido ${creases.length + 1}`,
+                value: 50
+            });
+            renderRows();
+            calculate();
+        }
+
+        // Remove Row
+        function removeRow(id) {
+            if (creases.length <= 1) return; // Keep at least one
+            creases = creases.filter(c => c.id !== id);
+            renderRows();
+            calculate();
+        }
+
+        // Render Input Rows Table
+        function renderRows() {
+            const container = document.getElementById('creaseRowsContainer');
+            container.innerHTML = '';
+
+            creases.forEach((c, index) => {
+                const row = document.createElement('div');
+                row.className = "grid grid-cols-12 gap-2 items-center bg-slate-900/60 p-2 rounded-lg border border-slate-700/80 hover:border-slate-600 transition";
+                row.innerHTML = `
+                    <div class="col-span-1 font-mono text-xs text-slate-400 font-bold pl-1">
+                        H${index + 1}
+                    </div>
+                    <div class="col-span-4">
+                        <input type="text" value="${escapeHtml(c.label)}" onchange="updateRowLabel(${c.id}, this.value)" class="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white focus:border-orange-500 focus:outline-none" placeholder="Nombre...">
+                    </div>
+                    <div class="col-span-3">
+                        <input type="number" step="0.5" value="${c.value}" oninput="updateRowValue(${c.id}, this.value)" class="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-right font-mono text-white font-bold focus:border-orange-500 focus:outline-none">
+                    </div>
+                    <div class="col-span-3 text-right font-mono font-bold text-orange-400 text-sm" id="calcResult-${c.id}">
+                        0.0
+                    </div>
+                    <div class="col-span-1 text-right">
+                        <button onclick="removeRow(${c.id})" class="text-slate-500 hover:text-red-400 p-1 rounded transition" title="Eliminar">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+            lucide.createIcons();
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/"/g, '&quot;');
+        }
+
+        function updateRowLabel(id, val) {
+            const c = creases.find(item => item.id === id);
+            if (c) c.label = val;
+            calculate();
+        }
+
+        function updateRowValue(id, val) {
+            const c = creases.find(item => item.id === id);
+            if (c) {
+                c.value = parseFloat(val) || 0;
+            }
+            calculate();
+        }
+
+        // Main Calculation Logic
+        function calculate() {
+            const sheetLength = parseFloat(document.getElementById('sheetLength').value) || 0;
+            const offset = parseFloat(document.getElementById('globalOffset').value) || 0;
+            document.getElementById('offsetValDisplay').innerText = (offset >= 0 ? '+' : '') + offset.toFixed(1) + ' mm';
+
+            let runningTotal = 0;
+            let hasError = false;
+
+            const computedResults = creases.map((c, index) => {
+                let absolutePos = 0;
+                let incValue = c.value;
+
+                if (mode === 'incremental') {
+                    runningTotal += c.value;
+                    absolutePos = runningTotal + offset;
+                } else {
+                    // Absolute mode
+                    absolutePos = c.value + offset;
+                    incValue = index === 0 ? c.value : (c.value - creases[index - 1].value);
+                }
+
+                if (absolutePos > sheetLength || absolutePos < 0) {
+                    hasError = true;
+                }
+
+                return {
+                    ...c,
+                    incValue: incValue,
+                    absolutePos: absolutePos
+                };
+            });
+
+            // Update UI calculated values in input table
+            computedResults.forEach(res => {
+                const el = document.getElementById(`calcResult-${res.id}`);
+                if (el) {
+                    el.innerText = res.absolutePos.toFixed(1);
+                }
+            });
+
+            // Handle warning display
+            const warningEl = document.getElementById('validationWarning');
+            const warningText = document.getElementById('warningText');
+            if (hasError) {
+                warningEl.classList.remove('hidden');
+                warningText.innerText = "Atención: Existen marcas de hendido fuera de los límites del pliego (0 - " + sheetLength + " mm).";
+            } else {
+                warningEl.classList.add('hidden');
+            }
+
+            // Update Operator Summary Table
+            updateSummaryTable(computedResults, sheetLength, offset);
+
+            // Redraw SVG Graphic
+            drawSVGPreview(computedResults, sheetLength);
+        }
+
+        // Update Operator Machine Output Table
+        function updateSummaryTable(computedResults, sheetLength, offset) {
+            const tbody = document.getElementById('summaryTableBody');
+            tbody.innerHTML = '';
+
+            computedResults.forEach((res, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-700/30 transition";
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-slate-300">Hendido ${idx + 1}</td>
+                    <td class="p-3 text-slate-200">${escapeHtml(res.label)}</td>
+                    <td class="p-3 text-right text-slate-400">${res.incValue.toFixed(1)} mm</td>
+                    <td class="p-3 text-right font-extrabold text-orange-400 bg-orange-950/20 text-base">${res.absolutePos.toFixed(1)} mm</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('summaryTotalLength').innerText = sheetLength + ' mm';
+            document.getElementById('summaryOffset').innerText = offset !== 0 
+                ? `Offset aplicado: ${offset > 0 ? '+' : ''}${offset} mm` 
+                : 'Sin offset global';
+        }
+
+        // Draw Interactive SVG Graphic
+        function drawSVGPreview(computedResults, sheetLength) {
+            const svg = document.getElementById('sheetSvg');
+            if (!sheetLength || sheetLength <= 0) return;
+
+            // Dimensions for SVG viewport canvas
+            const svgWidth = 600;
+            const svgHeight = 200;
+            const paddingX = 50;
+            const sheetY = 45;
+            const sheetH = 95;
+            const drawAreaWidth = svgWidth - (paddingX * 2);
+
+            // Scale factor (mm to SVG pixels)
+            const scale = drawAreaWidth / sheetLength;
+
+            let html = `
+                <!-- Background grid lines -->
+                <defs>
+                    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#grid)" rx="6" />
+
+                <!-- Paper Sheet Body -->
+                <rect x="${paddingX}" y="${sheetY}" width="${sheetLength * scale}" height="${sheetH}" fill="#1e293b" stroke="#475569" stroke-width="2" rx="4" />
+                
+                <!-- Lead Edge Highlight (Borde de Ataque) -->
+                <line x1="${paddingX}" y1="${sheetY}" x2="${paddingX}" y2="${sheetY + sheetH}" stroke="#10b981" stroke-width="6" stroke-linecap="round" />
+                
+                <!-- Lead Edge Marker & Label -->
+                <text x="${paddingX}" y="${sheetY - 12}" fill="#10b981" font-size="10" font-weight="bold" text-anchor="start">
+                    BORDE DE ATAQUE (0 mm)
+                </text>
+                
+                <!-- Sheet Total End Marker -->
+                <line x1="${paddingX + (sheetLength * scale)}" y1="${sheetY}" x2="${paddingX + (sheetLength * scale)}" y2="${sheetY + sheetH}" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3" />
+                <text x="${paddingX + (sheetLength * scale)}" y="${sheetY - 12}" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="end">
+                    ${sheetLength} mm
+                </text>
+            `;
+
+            // Spine Highlight if Book Mode
+            if (currentBookMode) {
+                const spineIndex = computedResults.findIndex(r => r.label.includes('Lomo Delantero'));
+                if (spineIndex > 0) {
+                    const spineStart = computedResults[spineIndex - 1].absolutePos;
+                    const spineEnd = computedResults[spineIndex].absolutePos;
+                    const spineX = paddingX + (spineStart * scale);
+                    const spineW = (spineEnd - spineStart) * scale;
+                    html += `
+                        <rect x="${spineX}" y="${sheetY}" width="${spineW}" height="${sheetH}" fill="#ea580c" opacity="0.2" />
+                        <text x="${spineX + (spineW / 2)}" y="${sheetY + (sheetH / 2)}" fill="#f97316" font-size="10" font-weight="bold" text-anchor="middle">LOMO</text>
+                    `;
+                }
+            }
+
+            // Draw Crease Lines
+            const colors = ['#f97316', '#38bdf8', '#a855f7', '#f43f5e', '#eab308', '#10b981'];
+
+            computedResults.forEach((res, idx) => {
+                const lineX = paddingX + (res.absolutePos * scale);
+                const color = colors[idx % colors.length];
+
+                if (res.absolutePos >= 0 && res.absolutePos <= sheetLength) {
+                    html += `
+                        <!-- Crease Dashed Line -->
+                        <line x1="${lineX}" y1="${sheetY}" x2="${lineX}" y2="${sheetY + sheetH}" stroke="${color}" stroke-width="2.5" stroke-dasharray="5 3" />
+                        
+                        <!-- Top Indicator Flag -->
+                        <circle cx="${lineX}" cy="${sheetY}" r="4" fill="${color}" />
+                        
+                        <!-- Dimension Text Bottom -->
+                        <text x="${lineX}" y="${sheetY + sheetH + 18}" fill="${color}" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">
+                            ${res.absolutePos.toFixed(1)}mm
+                        </text>
+
+                        <!-- Label Above Sheet -->
+                        <text x="${lineX}" y="${sheetY + (idx % 2 === 0 ? 20 : 36)}" fill="#f8fafc" font-size="8.5" font-weight="bold" text-anchor="middle">
+                            ${escapeHtml(res.label)}
+                        </text>
+                    `;
+                }
+            });
+
+            svg.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
